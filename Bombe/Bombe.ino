@@ -117,7 +117,10 @@ int TimerCaptureMine            = 15;
 int DelaiDebutMine 				      = 5;
 bool BipMine                    = true;
 bool CumulDiamants              = false; // OUI : les diamants non ramassés s'accumulent et se capturent tous d'un coup
-int NbParamMine                 = 6; //A modifier si de nouveaux paramètres réglables sont ajoutés
+int PlafondDiamants             = 5;     // Nombre max de diamants en attente quand CumulDiamants = OUI
+int NbParamMine                 = 7; //A modifier si de nouveaux paramètres réglables sont ajoutés
+// Le 7e réglage (plafond) n'apparaît que si le cumul est activé
+int NbParamMineVisibles() { return CumulDiamants ? NbParamMine : NbParamMine - 1; }
 
 // ======================================================
 // DÉCLARATION DES VARIABLES
@@ -421,6 +424,8 @@ void loop() {
             // ---- Apparition périodique du diamant ----
             // Sans cumul : un seul diamant à la fois, le suivant est compté depuis l'apparition du précédent.
             // Avec cumul : un diamant toutes les X minutes, ramassé ou non, ils s'ajoutent au stock.
+            // Stock plein (plafond atteint) : le compte à rebours est gelé, il repart de zéro après la capture.
+            if (CumulDiamants && NbDiamantsDispo >= PlafondDiamants) DernierDiamantTemps = TempsActuel;
             if ((CumulDiamants || !DiamantActif) && TempsActuel >= DernierDiamantTemps + (unsigned long)IntervalleApparitionDiamant * 60UL * 1000UL) {
               if (!DiamantActif) {
                 EnCaptureMineGauche = false;
@@ -533,6 +538,7 @@ void AppuiGauche() {
 			case 4: DelaiDebutMine            	= max(0,  DelaiDebutMine - 1);               break;
             case 5: BipMine                     = !BipMine;                                  break;
             case 6: CumulDiamants               = !CumulDiamants;                            break;
+            case 7: PlafondDiamants             = max(2,  PlafondDiamants - 1);              break;
           }
         break;
       }
@@ -595,6 +601,7 @@ void AppuiDroite() {
 			case 4: DelaiDebutMine            	= min(30,  DelaiDebutMine + 1);               break;
             case 5: BipMine                     = !BipMine;                                  break;
             case 6: CumulDiamants               = !CumulDiamants;                            break;
+            case 7: PlafondDiamants             = min(20, PlafondDiamants + 1);              break;
           }
         break;
       }
@@ -673,7 +680,7 @@ void AppuiOK() {
         case BOMBE:       PositionMenu = (PositionMenu < NbParamBomb)   ? PositionMenu + 1 : 1; break;
         case CTF:         PositionMenu = (PositionMenu < NbParamCTF)    ? PositionMenu + 1 : 1; break;
         case PATATE_CHAUDE: PositionMenu = (PositionMenu < NbParamPatate) ? PositionMenu + 1 : 1; break;
-        case MINE:        PositionMenu = (PositionMenu < NbParamMine)   ? PositionMenu + 1 : 1; break;
+        case MINE:        PositionMenu = (PositionMenu < NbParamMineVisibles()) ? PositionMenu + 1 : 1; break;
       }
     break;
 
@@ -959,10 +966,13 @@ void rafraichirEcran() {
             case 6: MonEcran.drawStr(0,30,"Cumul diamants:");
                     MonEcran.setFont(u8g2_font_7x14_tr);
                     MonEcran.drawStr(20,50,CumulDiamants?"OUI":"NON"); break;
+            case 7: MonEcran.drawStr(0,30,"Plafond cumul:");
+                    sprintf(buffer,"%d diamants",PlafondDiamants);
+                    MonEcran.setFont(u8g2_font_7x14_tr); MonEcran.drawStr(20,50,buffer); break;
           }
           MonEcran.setFont(u8g2_font_6x12_tr);
           MonEcran.drawStr(0, 62, "< > pour changer");
-          sprintf(buffer,"%d/%d",PositionMenu,NbParamMine);
+          sprintf(buffer,"%d/%d",PositionMenu,NbParamMineVisibles());
           MonEcran.setFont(u8g2_font_6x10_tr); MonEcran.drawStr(110,10,buffer);
         break;
       }
@@ -1067,16 +1077,30 @@ void rafraichirEcran() {
           MonEcran.drawStr(70, 11, buffer);
           MonEcran.drawHLine(0, 14, 128);
 
+          if (DiamantActif && CumulDiamants) {
+            // Petite ligne sous l'en-tête : prochain diamant ou stock plein
+            MonEcran.setFont(u8g2_font_6x10_tr);
+            if (NbDiamantsDispo >= PlafondDiamants) {
+              sprintf(buffer, "Stock plein (%d max)", PlafondDiamants);
+            } else {
+              long suivSec = ((long)(DernierDiamantTemps + (unsigned long)IntervalleApparitionDiamant * 60UL * 1000UL)
+                              - (long)TempsActuel) / 1000L;
+              if (suivSec < 0) suivSec = 0;
+              sprintf(buffer, "Prochain: %ld sec", suivSec);
+            }
+            MonEcran.drawStr((128 - MonEcran.getStrWidth(buffer)) / 2, 23, buffer);
+          }
+
           if (DiamantActif) {
             if (EnCaptureMineGauche || EnCaptureMineDroite) {
               unsigned long elapsed = TempsActuel - DebutCaptureMine;
               unsigned long total   = (unsigned long)TimerCaptureMine * 1000UL;
               int prog = (int)min((unsigned long)128, (elapsed * 128UL) / total);
               MonEcran.setFont(u8g2_font_7x14_tr);
-              MonEcran.drawStr(0, 35, EnCaptureMineGauche ? "< ROUGE" : "BLEU >");
+              MonEcran.drawStr(0, 37, EnCaptureMineGauche ? "< ROUGE" : "BLEU >");
               if (NbDiamantsDispo > 1) {
                 sprintf(buffer, "x%d", NbDiamantsDispo);
-                MonEcran.drawStr(128 - MonEcran.getStrWidth(buffer), 35, buffer);
+                MonEcran.drawStr(128 - MonEcran.getStrWidth(buffer), 37, buffer);
               }
               MonEcran.drawFrame(0, 43, 128, 10);
               MonEcran.drawBox(0, 43, prog, 10);

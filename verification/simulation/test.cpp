@@ -61,7 +61,18 @@ int main(){
   run(g_ms+11000); BPGauche.sim=false; run(g_ms+200);
   printf("MINE cumul capture 16 s: rouge=%d (attendu 3) dispo=%d (attendu 0)\n", CompteurDiamantsRouge, NbDiamantsDispo);
   run(t0+240000+500); printf("MINE cumul 4e diamant à 4 min pile: dispo=%d (attendu 1)\n", NbDiamantsDispo);
-  okLong(); CumulDiamants=false;
+  run(t0+10*60000UL-60000); tick(); printf("MINE cumul fin de partie sans ramasser (plafond 5): dispo=%d (attendu 5) écran=%s\n", NbDiamantsDispo, g_screen.c_str());
+  run(t0+10*60000UL+2000); printf("MINE cumul fin: rouge=%d (attendu 3, le stock non ramassé ne compte pas)\n", statDiamantsRouge); okLong();
+  // Plafond : 3, menu à 7 réglages seulement avec cumul
+  PlafondDiamants=3; ok(); t0=g_ms; run(t0+5*60000UL+500); printf("MINE plafond 3 après 5 min: dispo=%d (attendu 3)\n", NbDiamantsDispo);
+  BPGauche.sim=true; run(g_ms+16000); BPGauche.sim=false; run(g_ms+200); printf("MINE plafond capture: rouge=%d (attendu 3)\n", CompteurDiamantsRouge);
+  run(g_ms+30000); printf("MINE plafond 30 s après capture: dispo=%d (attendu 0, compte à rebours reparti de zéro)\n", NbDiamantsDispo);
+  run(g_ms+31000); printf("MINE plafond 61 s après capture: dispo=%d (attendu 1)\n", NbDiamantsDispo);
+  run(t0+10*60000UL+2000); okLong(); PlafondDiamants=5;
+  EtatActuel=MENU_SETTINGS; ModeJeu=MINE; PositionMenu=7; tick(); printf("Ecran settings MINE 7 (cumul OUI): %s\n", g_screen.c_str());
+  PositionMenu=6; ok(); printf("OK depuis 6 avec cumul OUI -> position %d (attendu 7)\n", PositionMenu);
+  CumulDiamants=false; PositionMenu=6; ok(); printf("OK depuis 6 avec cumul NON -> position %d (attendu 1)\n", PositionMenu);
+  EtatActuel=MENU_JEUX;
   // MINE sans cumul (défaut) : jamais plus d'un diamant en attente
   ok(); t0=g_ms; run(t0+210000); printf("MINE sans cumul 3 min 30: dispo=%d (attendu 1)\n", NbDiamantsDispo);
   BPDroite.sim=true; run(g_ms+16000); BPDroite.sim=false; run(g_ms+200); printf("MINE sans cumul capture: bleu=%d (attendu 1)\n", CompteurDiamantsBleu); okLong();
