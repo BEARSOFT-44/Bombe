@@ -75,7 +75,10 @@ int main(){
   EtatActuel=MENU_JEUX;
   // MINE sans cumul (défaut) : jamais plus d'un diamant en attente
   ok(); t0=g_ms; run(t0+210000); printf("MINE sans cumul 3 min 30: dispo=%d (attendu 1)\n", NbDiamantsDispo);
-  BPDroite.sim=true; run(g_ms+16000); BPDroite.sim=false; run(g_ms+200); printf("MINE sans cumul capture: bleu=%d (attendu 1)\n", CompteurDiamantsBleu); okLong();
+  BPDroite.sim=true; run(g_ms+16000); BPDroite.sim=false; run(g_ms+200); printf("MINE sans cumul capture: bleu=%d (attendu 1)\n", CompteurDiamantsBleu);
+  run(g_ms+30000); printf("MINE sans cumul 30 s après une capture tardive: dispo=%d (attendu 0, avant le correctif 1)\n", NbDiamantsDispo);
+  run(g_ms+31000); printf("MINE sans cumul 61 s après la capture: dispo=%d (attendu 1)\n", NbDiamantsDispo);
+  run(t0+10*60000UL+2000); okLong();
   ModeJeu=MINE; EtatActuel=MENU_SETTINGS; PositionMenu=1; tick(); printf("Ecran settings MINE : %s\n", g_screen.c_str());
   ModeJeu=BOMBE; tick(); printf("Ecran settings BOMBE : %s\n", g_screen.c_str());
 }

@@ -45,7 +45,9 @@ Version V2.3
     le stock d'un coup (NbDiamantsDispo). L'écran affiche le nombre de diamants en attente et le compte à
     rebours du prochain.
   - MINE : réglage "Plafond cumul" (PlafondDiamants, 2 à 20, 5 par défaut), visible seulement si le cumul
-    est activé. Stock plein : le compte à rebours est gelé et repart de zéro après la capture.*/
+    est activé. Stock plein : le compte à rebours est gelé et repart de zéro après la capture.
+  - MINE sans cumul : le diamant suivant est compté depuis la capture du précédent, et non plus depuis son
+    apparition. Avant, un diamant ramassé tard faisait apparaître le suivant aussitôt (deux diamants d'affilée).*/
 // ======================================================
 // IMPORTATION DES BIBLIOTHÈQUES
 // ======================================================
@@ -430,7 +432,7 @@ void loop() {
           } else if (TempsActuel <= DebutMine + (unsigned long)TimerMine * 60UL * 1000UL) { // a éditer pour coller à la syntaxe du CTF (cohérence)
 
             // ---- Apparition périodique du diamant ----
-            // Sans cumul : un seul diamant à la fois, le suivant est compté depuis l'apparition du précédent.
+            // Sans cumul : un seul diamant à la fois, le suivant est compté depuis la capture du précédent.
             // Avec cumul : un diamant toutes les X minutes, ramassé ou non, ils s'ajoutent au stock.
             // Stock plein (plafond atteint) : le compte à rebours est gelé, il repart de zéro après la capture.
             if (CumulDiamants && NbDiamantsDispo >= PlafondDiamants) DernierDiamantTemps = TempsActuel;
@@ -465,12 +467,14 @@ void loop() {
                 NbDiamantsDispo     = 0;
                 DiamantActif        = false;
                 EnCaptureMineGauche = false;
+                if (!CumulDiamants) DernierDiamantTemps = TempsActuel; // le suivant arrive X min après la capture
               }
               if (EnCaptureMineDroite && TempsActuel >= DebutCaptureMine + (unsigned long)TimerCaptureMine * 1000UL) {
                 CompteurDiamantsBleu += NbDiamantsDispo;
                 NbDiamantsDispo     = 0;
                 DiamantActif        = false;
                 EnCaptureMineDroite = false;
+                if (!CumulDiamants) DernierDiamantTemps = TempsActuel;
               }
             }
           } else {
