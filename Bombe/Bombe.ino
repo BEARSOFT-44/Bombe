@@ -37,7 +37,15 @@ Version V2.2
   - Boutons : une micro-coupure du contact (moins de 300 ms, réglable avec ToleranceRelache) n'annule plus
     la capture CTF, la capture MINE ni le désamorçage sans code. Avant, une seule lecture "relâché" suffisait
     à tout remettre à zéro, ce qui arrivait en partie sur une bombe au câblage un peu fragile.
-  - BOMBE sans code : le désamorçage ne peut se terminer que s'il a bien été commencé (DesamorcageEnCours)*/
+  - BOMBE sans code : le désamorçage ne peut se terminer que s'il a bien été commencé (DesamorcageEnCours)
+
+Version V2.3
+  - MINE : nouveau réglage "Cumul diamants" (NON par défaut = comportement d'avant). Avec OUI, un diamant
+    apparaît toutes les X minutes même si personne ne vient les ramasser ; une seule capture ramasse tout
+    le stock d'un coup (NbDiamantsDispo). L'écran affiche le nombre de diamants en attente et le compte à
+    rebours du prochain.
+  - MINE : réglage "Plafond cumul" (PlafondDiamants, 2 à 20, 5 par défaut), visible seulement si le cumul
+    est activé. Stock plein : le compte à rebours est gelé et repart de zéro après la capture.*/
 // ======================================================
 // IMPORTATION DES BIBLIOTHÈQUES
 // ======================================================
@@ -254,9 +262,9 @@ void setup() {
   MonEcran.drawHLine(departTraitDroit, hauteurTrait, longueurTraitDroit);
 
   MonEcran.setFont(u8g2_font_pressstart2p_8f);
-  int largeurtexte3 = MonEcran.getStrWidth("V2.2 by SKITUS");
+  int largeurtexte3 = MonEcran.getStrWidth("V2.3 by SKITUS");
   int x3 = (128 - largeurtexte3) / 2;
-  MonEcran.drawStr(x3, 60, "V2.2 by SKITUS");
+  MonEcran.drawStr(x3, 60, "V2.3 by SKITUS");
   MonEcran.sendBuffer();
   delay(3000);
 

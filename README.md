@@ -10,7 +10,7 @@ Code et documentation de la « bombe » d'airsoft de l'asso : un boîtier Arduin
 
 Site officiel de l'asso : **[bearsoft44.fr](https://bearsoft44.fr)**
 
-Version actuelle : **V2.2**.
+Version actuelle : **V2.3**.
 
 ## Mode d'emploi
 
