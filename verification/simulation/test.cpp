@@ -53,6 +53,18 @@ int main(){
   bips.clear(); ModeJeu=MINE; BipMine=false; IntervalleApparitionDiamant=1; DelaiDebutMine=0; TimerMine=5; ok(); run(g_ms+5*60000+3000); dump("MINE BipMine=NON (attendu aucun)"); okLong(); BipMine=true;
   ModeJeu=CTF; EtatActuel=MENU_SETTINGS; PositionMenu=3; tick(); printf("Ecran settings CTF 3 : %s\n", g_screen.c_str());
   ModeJeu=MINE; EtatActuel=MENU_SETTINGS; PositionMenu=5; tick(); printf("Ecran settings MINE 5 : %s\n", g_screen.c_str());
+  ModeJeu=MINE; EtatActuel=MENU_SETTINGS; PositionMenu=6; tick(); printf("Ecran settings MINE 6 : %s\n", g_screen.c_str());
+  // MINE avec cumul : personne ne ramasse pendant 3 min 30, puis ROUGE capture tout d'un coup
+  EtatActuel=MENU_JEUX; CumulDiamants=true; IntervalleApparitionDiamant=1; DelaiDebutMine=0; TimerMine=10; TimerCaptureMine=15; ok(); t0=g_ms;
+  run(t0+210000); tick(); printf("MINE cumul 3 min 30 sans ramasser: dispo=%d (attendu 3) écran=%s\n", NbDiamantsDispo, g_screen.c_str());
+  BPGauche.sim=true; run(g_ms+5000); tick(); printf("MINE cumul capture en cours: écran=%s\n", g_screen.c_str());
+  run(g_ms+11000); BPGauche.sim=false; run(g_ms+200);
+  printf("MINE cumul capture 16 s: rouge=%d (attendu 3) dispo=%d (attendu 0)\n", CompteurDiamantsRouge, NbDiamantsDispo);
+  run(t0+240000+500); printf("MINE cumul 4e diamant à 4 min pile: dispo=%d (attendu 1)\n", NbDiamantsDispo);
+  okLong(); CumulDiamants=false;
+  // MINE sans cumul (défaut) : jamais plus d'un diamant en attente
+  ok(); t0=g_ms; run(t0+210000); printf("MINE sans cumul 3 min 30: dispo=%d (attendu 1)\n", NbDiamantsDispo);
+  BPDroite.sim=true; run(g_ms+16000); BPDroite.sim=false; run(g_ms+200); printf("MINE sans cumul capture: bleu=%d (attendu 1)\n", CompteurDiamantsBleu); okLong();
   ModeJeu=MINE; EtatActuel=MENU_SETTINGS; PositionMenu=1; tick(); printf("Ecran settings MINE : %s\n", g_screen.c_str());
   ModeJeu=BOMBE; tick(); printf("Ecran settings BOMBE : %s\n", g_screen.c_str());
 }
